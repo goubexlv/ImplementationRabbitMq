@@ -28,9 +28,20 @@ fun Application.configureRouting() {
             val compte = call.receive<Compte>()
             val send = Json.encodeToString(compte)
 
+            // direct send
             rabbitmq {
                 basicPublish {
-                    exchange = "user.new"
+                    exchange = "user.new.notification"
+                    routingKey = "user.new.notification"
+                    message { compte }
+                }
+            }
+
+            // direct send
+            rabbitmq {
+                basicPublish {
+                    exchange = "user.new.sta"
+                    routingKey = "user.new.sta"
                     message { compte }
                 }
             }

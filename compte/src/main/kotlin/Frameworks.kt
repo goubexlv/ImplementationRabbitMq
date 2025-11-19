@@ -34,10 +34,23 @@ fun Application.configureFrameworks() {
         "user.sta"
     )
 
+
     rabbitmq {
         exchangeDeclare {
             exchange = "user.new"
             type = "fanout"
+            durable = true
+        }
+
+        exchangeDeclare {
+            exchange = "user.new.notification"
+            type = "direct"
+            durable = true
+        }
+
+        exchangeDeclare {
+            exchange = "user.new.sta"
+            type = "direct"
             durable = true
         }
 
@@ -52,48 +65,30 @@ fun Application.configureFrameworks() {
                 }
             }
         }
+
+
+        queueBind {
+            queue = "notification.send"
+            exchange = "user.new.notification"
+            routingKey = "user.new.notification"
+            queueDeclare {
+                queue = "notification.send"
+                durable = true
+            }
+        }
+
+        queueBind {
+            queue = "user.sta"
+            exchange = "user.new.sta"
+            routingKey = "user.new.sta"
+            queueDeclare {
+                queue = "user.sta"
+                durable = true
+            }
+        }
+
     }
 
     
-    routing {
-//        rabbitmq {
-//            get("/rabbitmq") {
-//                basicPublish {
-//                    exchange = "test-exchange"
-//                    routingKey = "test-routing-key"
-//                    properties = basicProperties {
-//                        correlationId = "jetbrains"
-//                        type = "plugin"
-//                        headers = mapOf("ktor" to "rabbitmq")
-//                    }
-//                    message { "Hello Ktor!" }
-//                }
-//
-//                call.respondText("Hello RabbitMQ!")
-//            }
-//        }
-//
-//        rabbitmq {
-//            basicConsume {
-//                autoAck = true
-//                queue = "test-queue"
-//                dispatcher = Dispatchers.rabbitMQ
-//                coroutinePollSize = 100
-//
-//                // If an exception is not properly handled in your business logic,
-//                // it will be caught by the default Ktor coroutine scope.
-//                // By defining your own coroutine scope, you gain more flexibility in handling exceptions.
-//                deliverCallback<String> { message ->
-//                    log.info("Received message: $message")
-//                    error("Error during message processing: $message")
-//                }
-//
-//                // Define a callback to handle deserialization failures.
-//                // For example, you could redirect such messages to a dead-letter queue.
-//                deliverFailureCallback { message ->
-//                    log.info("Received undeliverable message (deserialization failed): ${message.body.toString(Charsets.UTF_8)}")
-//                }
-//            }
-//        }
-    }
+
 }
