@@ -1,0 +1,11 @@
+### Création d’un compte (test RabbitMQ publish)
+
+POST http://localhost:8080/compte
+Content-Type: application/json
+
+{
+  "nom": "Doe",
+  "prenom": "John",
+  "email": "john.doe@example.com",
+  "job": "Développeur"
+}

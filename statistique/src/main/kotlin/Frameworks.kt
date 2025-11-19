@@ -22,86 +22,11 @@ fun Application.configureFrameworks() {
     
     install(RabbitMQ) {
         uri = "amqp://guest:guest@localhost:5672"
-        defaultConnectionName = "default-connection"
+        //defaultConnectionName = "default-connection"
         dispatcherThreadPollSize = 4
         tlsEnabled = false
         scope = rabbitMQScope // custom scope, default is the one provided by Ktor
     }
-    
-    rabbitmq {
-        queueBind {
-            queue = "dlq"
-            exchange = "dlx"
-            routingKey = "dlq-dlx"
-            exchangeDeclare {
-                exchange = "dlx"
-                type = "direct"
-            }
-            queueDeclare {
-                queue = "dlq"
-                durable = true
-            }
-        }
-    }
-    
-    rabbitmq {
-        queueBind {
-            queue = "test-queue"
-            exchange = "test-exchange"
-            routingKey = "test-routing-key"
-            exchangeDeclare {
-                exchange = "test-exchange"
-                type = "direct"
-            }
-            queueDeclare {
-                queue = "test-queue"
-                arguments = mapOf(
-                    "x-dead-letter-exchange" to "dlx",
-                    "x-dead-letter-routing-key" to "dlq-dlx"
-                )
-            }
-        }
-    }
-    
-    routing {
-        rabbitmq {
-            get("/rabbitmq") {
-                basicPublish {
-                    exchange = "test-exchange"
-                    routingKey = "test-routing-key"
-                    properties = basicProperties {
-                        correlationId = "jetbrains"
-                        type = "plugin"
-                        headers = mapOf("ktor" to "rabbitmq")
-                    }
-                    message { "Hello Ktor!" }
-                }
-    
-                call.respondText("Hello RabbitMQ!")
-            }
-        }
-    
-        rabbitmq {
-            basicConsume {
-                autoAck = true
-                queue = "test-queue"
-                dispatcher = Dispatchers.rabbitMQ
-                coroutinePollSize = 100
-    
-                // If an exception is not properly handled in your business logic,
-                // it will be caught by the default Ktor coroutine scope.
-                // By defining your own coroutine scope, you gain more flexibility in handling exceptions.
-                deliverCallback<String> { message ->
-                    log.info("Received message: $message")
-                    error("Error during message processing: $message")
-                }
-    
-                // Define a callback to handle deserialization failures.
-                // For example, you could redirect such messages to a dead-letter queue.
-                deliverFailureCallback { message ->
-                    log.info("Received undeliverable message (deserialization failed): ${message.body.toString(Charsets.UTF_8)}")
-                }
-            }
-        }
-    }
+
+
 }

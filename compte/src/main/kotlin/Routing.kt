@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.Compte
 import io.github.damir.denis.tudor.ktor.server.rabbitmq.RabbitMQ
 import io.github.damir.denis.tudor.ktor.server.rabbitmq.dsl.*
 import io.github.damir.denis.tudor.ktor.server.rabbitmq.rabbitMQ
@@ -14,12 +15,26 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
 import org.slf4j.event.*
 
 fun Application.configureRouting() {
     routing {
-        get("/") {
+        get("/compte") {
             call.respondText("Hello World!")
+        }
+
+        post("/compte") {
+            val compte = call.receive<Compte>()
+            val send = Json.encodeToString(compte)
+
+            rabbitmq {
+                basicPublish {
+                    exchange = "user.new"
+                    message { compte }
+                }
+            }
+
         }
     }
 }

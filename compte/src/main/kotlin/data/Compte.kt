@@ -1,3 +1,11 @@
 package com.example.data
 
-data class Compte()
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Compte(
+    val nom : String,
+    val prenom : String,
+    val email : String,
+    val job : String
+)
