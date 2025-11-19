@@ -37,40 +37,15 @@ fun Application.configureFrameworks() {
 
     rabbitmq {
         exchangeDeclare {
-            exchange = "user.new"
-            type = "fanout"
+            exchange = "user.handle"
+            type = "topic"
             durable = true
         }
-
-        exchangeDeclare {
-            exchange = "user.new.notification"
-            type = "direct"
-            durable = true
-        }
-
-        exchangeDeclare {
-            exchange = "user.new.sta"
-            type = "direct"
-            durable = true
-        }
-
-        queues.forEach { q ->
-            queueBind {
-                queue = q
-                exchange = "user.new"
-
-                queueDeclare {
-                    queue = q
-                    durable = true
-                }
-            }
-        }
-
 
         queueBind {
             queue = "notification.send"
-            exchange = "user.new.notification"
-            routingKey = "user.new.notification"
+            exchange = "user.handle"
+            routingKey = "notification.user.*"
             queueDeclare {
                 queue = "notification.send"
                 durable = true
@@ -78,9 +53,29 @@ fun Application.configureFrameworks() {
         }
 
         queueBind {
+            queue = "notification.send"
+            exchange = "user.handle"
+            routingKey = "user.#"
+            queueDeclare {
+                queue = "notification.send"
+                durable = true
+            }
+        }
+
+        queueBind {
+            queue = "user.save"
+            exchange = "user.handle"
+            routingKey = "user.new.*"
+            queueDeclare {
+                queue = "user.save"
+                durable = true
+            }
+        }
+
+        queueBind {
             queue = "user.sta"
-            exchange = "user.new.sta"
-            routingKey = "user.new.sta"
+            exchange = "user.handle"
+            routingKey = "user.new.*"
             queueDeclare {
                 queue = "user.sta"
                 durable = true

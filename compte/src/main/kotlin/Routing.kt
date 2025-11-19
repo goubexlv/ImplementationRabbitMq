@@ -31,8 +31,8 @@ fun Application.configureRouting() {
             // direct send
             rabbitmq {
                 basicPublish {
-                    exchange = "user.new.notification"
-                    routingKey = "user.new.notification"
+                    exchange = "user.handle"
+                    routingKey = "user.new.handler"
                     message { compte }
                 }
             }
@@ -40,8 +40,8 @@ fun Application.configureRouting() {
             // direct send
             rabbitmq {
                 basicPublish {
-                    exchange = "user.new.sta"
-                    routingKey = "user.new.sta"
+                    exchange = "user.handle"
+                    routingKey = "notification.new.user"
                     message { compte }
                 }
             }
