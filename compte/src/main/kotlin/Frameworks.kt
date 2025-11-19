@@ -28,34 +28,22 @@ fun Application.configureFrameworks() {
         scope = rabbitMQScope // custom scope, default is the one provided by Ktor
     }
 
-    val queues = listOf(
-        "notification.send",
-        "user.save",
-        "user.sta"
-    )
-
 
     rabbitmq {
         exchangeDeclare {
-            exchange = "user.handle"
-            type = "topic"
+            exchange = "user.account"
+            type = "headers"
             durable = true
         }
 
         queueBind {
             queue = "notification.send"
-            exchange = "user.handle"
-            routingKey = "notification.user.*"
-            queueDeclare {
-                queue = "notification.send"
-                durable = true
-            }
-        }
-
-        queueBind {
-            queue = "notification.send"
-            exchange = "user.handle"
-            routingKey = "user.#"
+            exchange = "user.account"
+            arguments = mapOf(
+                "type" to "user",
+                "action" to "notification",
+                "x-match" to "any"
+            )
             queueDeclare {
                 queue = "notification.send"
                 durable = true
@@ -64,8 +52,12 @@ fun Application.configureFrameworks() {
 
         queueBind {
             queue = "user.save"
-            exchange = "user.handle"
-            routingKey = "user.new.*"
+            exchange = "user.account"
+            arguments = mapOf(
+                "type" to "user",
+                "action" to "new",
+                "x-match" to "all"
+            )
             queueDeclare {
                 queue = "user.save"
                 durable = true
@@ -74,8 +66,12 @@ fun Application.configureFrameworks() {
 
         queueBind {
             queue = "user.sta"
-            exchange = "user.handle"
-            routingKey = "user.new.*"
+            exchange = "user.account"
+            arguments = mapOf(
+                "type" to "user",
+                "action" to "sta",
+                "x-match" to "all"
+            )
             queueDeclare {
                 queue = "user.sta"
                 durable = true
@@ -84,6 +80,6 @@ fun Application.configureFrameworks() {
 
     }
 
-    
+
 
 }

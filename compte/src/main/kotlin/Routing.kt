@@ -31,20 +31,17 @@ fun Application.configureRouting() {
             // direct send
             rabbitmq {
                 basicPublish {
-                    exchange = "user.handle"
-                    routingKey = "user.new.handler"
+                    exchange = "user.account"
+                    properties = basicProperties {
+                        headers = mapOf(
+                            "type" to "user",
+                            "action" to "notification"
+                        )
+                    }
                     message { compte }
                 }
             }
 
-            // direct send
-            rabbitmq {
-                basicPublish {
-                    exchange = "user.handle"
-                    routingKey = "notification.new.user"
-                    message { compte }
-                }
-            }
 
         }
     }
