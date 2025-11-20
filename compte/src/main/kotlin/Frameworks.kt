@@ -49,6 +49,11 @@ fun Application.configureFrameworks() {
                 queueDeclare {
                     queue = q
                     durable = true
+                    arguments = mapOf(
+                        "x-message-ttl" to 60000,         // TTL = 60s (en ms)
+                        "x-max-length" to 10000,          // max 10k messages
+                        "x-max-length-bytes" to 5_000_000 // 5 MB max (optionnel)
+                    )
                 }
             }
         }
